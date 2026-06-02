@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Transit Router & Commute Optimizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #030307; color: #e2e8f0; }
+        .heading-font { font-family: 'Space Grotesk', sans-serif; }
+        .glow-green { filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.6)); }
+        .glow-pulse-red { animation: pulseRed 1.5s infinite alternate; }
+        @keyframes pulseRed {
+            0% { filter: drop-shadow(0 0 2px rgba(239, 68, 68, 0.4)); }
+            100% { filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.8)); }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#030307] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-950 via-zinc-950 to-black">
+
+    <div class="max-w-7xl mx-auto px-4 py-6">
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 border-b border-zinc-800 pb-5">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-emerald-400 font-mono"><i class="fa-solid fa-route mr-1"></i> Operations Management Systems</span>
+                <h1 class="text-3xl font-bold text-white heading-font mt-1 tracking-tight">Intelligent Transit <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">& Commute Optimizer</span></h1>
+                <p class="text-sm text-zinc-400 mt-1">Multi-modal graph weight processing, pathfinding algorithms, and real-time transit congestion adaptation loops.</p>
+            </div>
+            <div class="flex items-center gap-3 bg-zinc-900/80 border border-zinc-800 rounded-full px-4 py-2 backdrop-blur-sm">
+                <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                <span class="text-xs font-mono font-bold tracking-wider text-zinc-300" id="routerStatus">ROUTER READY</span>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-1 flex flex-col gap-6">
+                <div class="bg-zinc-900/40 border border-zinc-800/80 rounded-2xl p-5 backdrop-blur-md">
+                    <h2 class="text-base font-semibold text-white heading-font mb-4 flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Real-time Network Congestion</h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-[11px] font-mono text-zinc-400 block mb-1.5 uppercase">Suburban Rail Link (Route A)</label>
+                            <select id="trainDelay" class="bg-zinc-950 border border-zinc-800 text-zinc-200 text-xs font-mono rounded-xl p-2.5 w-full focus:outline-none focus:border-emerald-500" onchange="runOptimization()">
+                                <option value="0">Clear (Optimal Schedule • +0 mins)</option>
+                                <option value="25">Signals Maintenance Event (+25 mins)</option>
+                                <option value="55">Severe Weather / Track Obstruction (+55 mins)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="text-[11px] font-mono text-zinc-400 block mb-1.5 uppercase">Metro Transit Grid (Route B)</label>
+                            <select id="metroDelay" class="bg-zinc-950 border border-zinc-800 text-zinc-200 text-xs font-mono rounded-xl p-2.5 w-full focus:outline-none focus:border-emerald-500" onchange="runOptimization()">
+                                <option value="0">Clear (Peak Efficiency • +0 mins)</option>
+                                <option value="15">High Peak Hour Crowd Density (+15 mins)</option>
+                                <option value="35">Power Grid Glitch / Safety Check Loop (+35 mins)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="text-[11px] font-mono text-zinc-400 block mb-1.5 uppercase">Highway Arterial Bus Lines</label>
+                            <select id="busDelay" class="bg-zinc-950 border border-zinc-800 text-zinc-200 text-xs font-mono rounded-xl p-2.5 w-full focus:outline-none focus:border-emerald-500" onchange="runOptimization()">
+                                <option value="0">Clear (Fluid Traffic Flow • +0 mins)</option>
+                                <option value="20">Peak Intersection Gridlock (+20 mins)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-zinc-900/40 border border-zinc-800/80 rounded-2xl p-5 backdrop-blur-md">
+                    <h2 class="text-base font-semibold text-white heading-font mb-4 flex items-center gap-2"><i class="fa-solid fa-chart-line text-cyan-400"></i> Route Cost Analysis</h2>
+                    <div class="space-y-3 font-mono text-xs">
+                        <div class="flex justify-between border-b border-zinc-800/60 pb-2">
+                            <span class="text-zinc-400">Total Travel Duration:</span>
+                            <span class="text-emerald-400 font-bold" id="totalDuration">45 mins</span>
+                        </div>
+                        <div class="flex justify-between border-b border-zinc-800/60 pb-2">
+                            <span class="text-zinc-400">Optimization Metric:</span>
+                            <span class="text-cyan-400 font-bold" id="savedMetric">-28% time save</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-zinc-400">Primary Mode:</span>
+                            <span class="text-white font-bold" id="primaryMode">Metro Express</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 flex flex-col gap-6">
+                <div class="bg-zinc-900/20 border border-zinc-800/80 rounded-2xl p-6 backdrop-blur-md min-h-[420px] relative overflow-hidden flex flex-col justify-between">
+                    <h2 class="text-base font-semibold text-white heading-font flex items-center gap-2"><i class="fa-solid fa-network-wired text-emerald-400"></i> Active Topological Path Map</h2>
+                    
+                    <svg id="networkSvg" class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
+                    
+                    <div id="graphContainer" class="relative w-full h-[320px] my-auto z-10">
+                        </div>
+
+                    <div class="mt-4 border-t border-zinc-800/80 pt-4 font-mono text-xs z-10">
+                        <span class="text-zinc-500 uppercase block mb-2 font-bold tracking-wider">Calculated Active Route Execution Chain:</span>
+                        <div class="bg-zinc-950/80 border border-zinc-800/60 rounded-xl p-3 min-h-[44px] flex items-center gap-2 flex-wrap text-emerald-400 font-bold" id="optimalRouteDisplay">
+                            </div>
+                    </div>
+                </div>
+
+                <div class="bg-zinc-900/40 border border-zinc-800/80 rounded-2xl p-4 font-mono text-xs">
+                    <span class="text-zinc-500 uppercase block mb-1.5 font-bold tracking-wider">Router Pathfinding Activity Log:</span>
+                    <div id="routingActivityLog" class="h-20 overflow-y-auto space-y-1 text-zinc-400 scrollbar-none">
+                        <div>[INITIALIZATION] Node matrices assigned. Operational vectors verified. Ready for route parsing.</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Node Network Definitions
+        const nodes = {
+            Origin: { name: "Home Node", x: 10, y: 50 },
+            RailHub: { name: "Station Alpha", x: 40, y: 20 },
+            MetroHub: { name: "Junction Beta", x: 40, y: 80 },
+            Destination: { name: "Campus Portal", x: 85, y: 50 }
+        };
+
+        function addLogEntry(text, state = "info") {
+            const logBox = document.getElementById('routingActivityLog');
+            let color = "text-zinc-400";
+            if (state === "success") color = "text-emerald-400";
+            if (state === "warning") color = "text-amber-400 font-semibold";
+            logBox.innerHTML += `<div class="${color}">➔ ${text}</div>`;
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function createNetworkNodeElements() {
+            const container = document.getElementById('graphContainer');
+            container.innerHTML = "";
+
+            Object.keys(nodes).forEach(key => {
+                const node = nodes[key];
+                const nodeEl = document.createElement('div');
+                nodeEl.id = `node-${key}`;
+                nodeEl.className = "absolute bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-center shadow-2xl z-20 transition-all duration-300";
+                nodeEl.style.left = `${node.x}%`;
+                nodeEl.style.top = `${node.y}%`;
+                nodeEl.style.transform = "translate(-50%, -50%)";
+                
+                nodeEl.innerHTML = `
+                    <div class="text-[10px] font-mono text-zinc-500 font-bold tracking-widest">${key.toUpperCase()}</div>
+                    <div class="text-xs font-semibold text-white mt-0.5 whitespace-nowrap">${node.name}</div>
+                `;
+                container.appendChild(nodeEl);
+            });
+        }
+
+        function drawRouteVectors(highlightPath = []) {
+            const svg = document.getElementById('networkSvg');
+            svg.innerHTML = "";
+            const width = svg.clientWidth;
+            const height = svg.clientHeight;
+
+            // Define structural link connections
+            const connections = [
+                { from: "Origin", to: "RailHub", label: "Suburban Rail Link", delayId: "train" },
+                { from: "Origin", to: "MetroHub", label: "Metro Grid Line", delayId: "metro" },
+                { from: "RailHub", to: "Destination", label: "Arterial Bus Connection", delayId: "bus" },
+                { from: "MetroHub", to: "Destination", label: "Auto Rickshaw Shuttles", delayId: "none" }
+            ];
+
+            connections.forEach(conn => {
+                const nFrom = nodes[conn.from];
+                const nTo = nodes[conn.to];
+
+                const x1 = (nFrom.x * width) / 100;
+                const y1 = (nFrom.y * height) / 100;
+                const x2 = (nTo.x * width) / 100;
+                const y2 = (nTo.y * height) / 100;
+
+                const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                line.setAttribute("x1", x1);
+                line.setAttribute("y1", y1);
+                line.setAttribute("x2", x2);
+                line.setAttribute("y2", y2);
+
+                // Verify if this connection line falls inside the chosen optimized pathway sequence array
+                const isHighlighted = highlightPath.includes(conn.from) && highlightPath.includes(conn.to);
+
+                if (isHighlighted) {
+                    line.setAttribute("stroke", "#10b981");
+                    line.setAttribute("stroke-width", "4");
+                    line.setAttribute("class", "glow-green");
+                } else {
+                    line.setAttribute("stroke", "#27272a");
+                    line.setAttribute("stroke-width", "2");
+                }
+                svg.appendChild(line);
+            });
+        }
+
+        function runOptimization() {
+            document.getElementById('routerStatus').innerText = "OPTIMIZING PATH";
+            document.getElementById('routerStatus').className = "text-xs font-mono font-bold tracking-wider text-amber-400";
+
+            // Extract variable delay metrics from selects
+            const trainDelay = parseInt(document.getElementById('trainDelay').value);
+            const metroDelay = parseInt(document.getElementById('metroDelay').value);
+            const busDelay = parseInt(document.getElementById('busDelay').value);
+
+            // Path 1 cost logic (Suburban Rail Line Route configuration)
+            const baseRailTime = 25; 
+            const baseBusTime = 20;
+            const totalRailPathCost = baseRailTime + trainDelay + baseBusTime + busDelay;
+
+            // Path 2 cost logic (Metro Transit Link configuration)
+            const baseMetroTime = 20;
+            const baseAutoTime = 15;
+            const totalMetroPathCost = baseMetroTime + metroDelay + baseAutoTime;
+
+            let finalPathWay = [];
+            let optimalDuration = 0;
+            let primaryModeString = "";
+
+            // Evaluate graph optimization matrix configurations
+            if (totalRailPathCost <= totalMetroPathCost) {
+                finalPathWay = ["Origin", "RailHub", "Destination"];
+                optimalDuration = totalRailPathCost;
+                primaryModeString = "Suburban Rail Link";
+                addLogEntry(`Evaluated Graph Matrices. Rail Link chosen as optimal path at ${optimalDuration} mins cost value.`, "success");
+            } else {
+                finalPathWay = ["Origin", "MetroHub", "Destination"];
+                optimalDuration = totalMetroPathCost;
+                primaryModeString = "Metro Express Network";
+                addLogEntry(`Evaluated Graph Matrices. Metro Grid selected due to reduced weight constraints at ${optimalDuration} mins.`, "success");
+            }
+
+            if (trainDelay > 25 || metroDelay > 15) {
+                addLogEntry("Congestion detected along active node links. Re-weighting pathfinding parameters.", "warning");
+            }
+
+            // Update DOM telemetry interfaces
+            document.getElementById('totalDuration').innerText = `${optimalDuration} mins`;
+            document.getElementById('primaryMode').innerText = primaryModeString;
+
+            // Calculate percentage difference vs unoptimized ceiling state
+            const ceilingCost = Math.max(totalRailPathCost, totalMetroPathCost);
+            const percentageSaved = ceilingCost > optimalDuration ? Math.round(((ceilingCost - optimalDuration) / ceilingCost) * 100) : 0;
+            document.getElementById('savedMetric').innerText = percentageSaved > 0 ? `-${percentageSaved}% time save` : "Optimal route matching";
+
+            // Visual active styles injection
+            createNetworkNodeElements();
+            finalPathWay.forEach(nodeKey => {
+                const el = document.getElementById(`node-${nodeKey}`);
+                if (el) el.className = "absolute bg-emerald-950/40 border-2 border-emerald-500 rounded-xl px-3 py-2 text-center scale-105 z-20 shadow-2xl transition-all duration-300";
+            });
+
+            // Handle line highlighting adjustments
+            drawRouteVectors(finalPathWay);
+
+            // Print the route tracker display output text row
+            const displayBox = document.getElementById('optimalRouteDisplay');
+            displayBox.innerHTML = finalPathWay.map((node, i) => `
+                <span>${nodes[node].name}</span>
+                ${i < finalPathWay.length - 1 ? '<i class="fa-solid fa-arrow-right text-[10px] text-zinc-600"></i>' : ''}
+            `).join('');
+
+            document.getElementById('routerStatus').innerText = "ROUTER READY";
+            document.getElementById('routerStatus').className = "text-xs font-mono font-bold tracking-wider text-zinc-300";
+        }
+
+        // Setup execution window attachments
+        window.addEventListener('resize', () => {
+            const svg = document.getElementById('networkSvg');
+            drawRouteVectors(["Origin", document.getElementById('primaryMode').innerText.includes("Rail") ? "RailHub" : "MetroHub", "Destination"]);
+        });
+
+        // Bootstrap execution run
+        createNetworkNodeElements();
+        runOptimization();
+    </script>
+</body>
+</html>
